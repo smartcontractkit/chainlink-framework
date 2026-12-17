@@ -34,11 +34,9 @@ func NewPoller[
 		channel:         channel,
 		errCh:           make(chan error),
 	}
-	p.Service, p.eng = services.Config{
-		Name:  "Poller",
-		Start: p.start,
-		Close: p.close,
-	}.NewServiceEngine(lggr)
+	p.Service, p.eng = services.NewEngine("Poller", lggr)
+	p.eng.OnStart(p.start)
+	p.eng.OnClose(p.close)
 	return p, channel
 }
 
