@@ -63,11 +63,9 @@ func NewBroadcaster[
 		callbacks: make(callbackSet[H, BLOCK_HASH]),
 		mailbox:   mailbox.NewSingle[H](),
 	}
-	hb.Service, hb.eng = services.Config{
-		Name:  "HeadBroadcaster",
-		Start: hb.start,
-		Close: hb.close,
-	}.NewServiceEngine(lggr)
+	hb.Service, hb.eng = services.NewEngine("HeadBroadcaster", lggr)
+	hb.eng.OnStart(hb.start)
+	hb.eng.OnClose(hb.close)
 	return hb
 }
 
