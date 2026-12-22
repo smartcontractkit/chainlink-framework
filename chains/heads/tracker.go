@@ -112,28 +112,23 @@ func NewTracker[HTH Head[BHASH, ID], S chains.Subscription, ID chains.ID, BHASH 
 		mailMon:         mailMon,
 		getNilHead:      getNilHead,
 	}
-	ht.Service, ht.eng = services.Config{
-		Name: "HeadTracker",
-		NewSubServices: func(lggr logger.Logger) []services.Service {
-			ht.headListener = NewListener[HTH, S, ID, BHASH](lggr, client, config,
-				// NOTE: Always try to start the head tracker off with whatever the
-				// latest head is, without waiting for the subscription to send us one.
-				//
-				// In some cases the subscription will send us the most recent head
-				// anyway when we connect (but we should not rely on this because it is
-				// not specced). If it happens this is fine, and the head will be
-				// ignored as a duplicate.
-				func(ctx context.Context) {
-					err := ht.handleInitialHead(ctx)
-					if err != nil {
-						ht.log.Errorw("Error handling initial head", "err", err.Error())
-					}
-				}, ht.handleNewHead)
-			return []services.Service{ht.headListener}
-		},
-		Start: ht.start,
-		Close: ht.close,
-	}.NewServiceEngine(lggr)
+	ht.Service, ht.eng = services.NewEngine("HeadTracker", lggr)
+	ht.headListener = ht.eng.AddSub(NewListener[HTH, S, ID, BHASH](ht.eng, client, config,
+		// NOTE: Always try to start the head tracker off with whatever the
+		// latest head is, without waiting for the subscription to send us one.
+		//
+		// In some cases the subscription will send us the most recent head
+		// anyway when we connect (but we should not rely on this because it is
+		// not specced). If it happens this is fine, and the head will be
+		// ignored as a duplicate.
+		func(ctx context.Context) {
+			err := ht.handleInitialHead(ctx)
+			if err != nil {
+				ht.log.Errorw("Error handling initial head", "err", err.Error())
+			}
+		}, ht.handleNewHead))
+	ht.eng.OnStart(ht.start)
+	ht.eng.OnClose(ht.close)
 	ht.log = logger.Sugared(ht.eng)
 	return ht
 }

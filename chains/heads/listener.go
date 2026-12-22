@@ -90,10 +90,8 @@ func NewListener[
 		onSubscription: onSubscription,
 		handleNewHead:  handleNewHead,
 	}
-	hl.Service, hl.eng = services.Config{
-		Name:  "HeadListener",
-		Start: hl.start,
-	}.NewServiceEngine(lggr)
+	hl.Service, hl.eng = services.NewEngine("HeadListener", lggr)
+	hl.eng.OnStart(hl.start)
 	return hl
 }
 

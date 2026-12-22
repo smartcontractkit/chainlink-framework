@@ -8,7 +8,8 @@ gomodtidy: gomods
 
 .PHONY: mockery
 mockery: $(mockery) ## Install mockery.
-	go install github.com/vektra/mockery/v2@v2.53.7
+	# install from a module (-C) so the repo's Go toolchain is used; the repo root is not a module
+	go -C multinode install github.com/vektra/mockery/v2@v2.53.8
 
 .PHONY: modgraph
 modgraph: gomods
