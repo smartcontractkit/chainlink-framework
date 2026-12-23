@@ -28,7 +28,7 @@ func SanitizeRPCURL(raw string) string {
 		return strings.TrimPrefix(u.String(), fakeScheme)
 	}
 
-	// Build the sensitive portion: path (without leading /) plus optional query.
+	// Build the sensitive portion: path (without leading /), optional query, and optional fragment.
 	sensitive := strings.TrimPrefix(u.Path, "/")
 	if u.RawQuery != "" {
 		if sensitive != "" {
@@ -36,6 +36,9 @@ func SanitizeRPCURL(raw string) string {
 		} else {
 			sensitive = u.RawQuery
 		}
+	}
+	if frag := u.EscapedFragment(); frag != "" {
+		sensitive += "#" + frag
 	}
 
 	if sensitive == "" {
@@ -47,5 +50,7 @@ func SanitizeRPCURL(raw string) string {
 	h := sha1.Sum([]byte(sensitive))
 	u.Path = "/" + fmt.Sprintf("%x", h)
 	u.RawQuery = ""
+	u.Fragment = ""
+	u.RawFragment = ""
 	return strings.TrimPrefix(u.String(), fakeScheme)
 }

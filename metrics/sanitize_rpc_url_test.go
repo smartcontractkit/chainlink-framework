@@ -73,3 +73,12 @@ func TestSanitizeRPCURL_AlreadySanitized(t *testing.T) {
 		}
 	}
 }
+
+func TestSanitizeRPCURL_RedactsFragment(t *testing.T) {
+	got := SanitizeRPCURL("https://rpc.example.com/v2/apiKey#secretFragment")
+	assert.NotContains(t, got, "apiKey")
+	assert.NotContains(t, got, "secretFragment")
+
+	gotOnlyFrag := SanitizeRPCURL("https://rpc.example.com/#secretFragment")
+	assert.NotContains(t, gotOnlyFrag, "secretFragment")
+}
